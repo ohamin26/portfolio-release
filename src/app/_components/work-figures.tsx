@@ -8,6 +8,44 @@ const deviceCard = "min-w-0 rounded-sm border border-border bg-background p-3.5"
 const deviceTitle = "mt-1.5 mb-3 block";
 const tableHead = "pt-[5px] pb-0 text-[length:inherit] leading-[inherit]";
 const fieldRow = "flex justify-between gap-1.5 pt-[5px] text-[.8rem]";
+const flowNode = "min-w-0 rounded-sm border border-border bg-background p-3 text-sm leading-relaxed";
+
+export function PaymentFlow() {
+  return (
+    <figure aria-labelledby="payment-flow-caption" className={`${figureFrame} bg-muted`}>
+      <figcaption id="payment-flow-caption" className={`mb-3 ${caption}`}>결제 실패 시 사용자 웹의 동작</figcaption>
+      <dl className="grid grid-cols-2 gap-3 home-narrow:grid-cols-1">
+        <div className={flowNode}>
+          <dt className="text-muted-foreground">승인 전 검증 실패</dt>
+          <dd className="mt-2 font-semibold"><span aria-hidden="true" className="mr-2 text-ring">↓</span>선주문 취소 요청</dd>
+        </div>
+        <div className={flowNode}>
+          <dt className="text-muted-foreground">승인 후 주문 완료 실패</dt>
+          <dd className="mt-2 font-semibold"><span aria-hidden="true" className="mr-2 text-ring">↓</span>오류 안내</dd>
+        </div>
+      </dl>
+    </figure>
+  );
+}
+
+export function ScadaFlow() {
+  const steps = ["도면 요소 선택", "연결 정보 전달", "차트·표의 조회 대상 변경"];
+  return (
+    <figure aria-labelledby="scada-flow-caption" className={`${figureFrame} bg-muted`}>
+      <figcaption id="scada-flow-caption" className={`mb-3 ${caption}`}>도면 선택이 대시보드에 반영되는 순서</figcaption>
+      <ol role="list" className="grid grid-cols-3 gap-5 home-narrow:grid-cols-1">
+        {steps.map((step, index) => (
+          <li key={step} className={`${flowNode} relative flex items-center font-semibold`}>
+            {step}
+            {index < steps.length - 1 && (
+              <span aria-hidden="true" className="absolute top-1/2 left-full w-5 -translate-y-1/2 text-center text-ring home-narrow:top-full home-narrow:left-1/2 home-narrow:-translate-x-1/2 home-narrow:translate-y-0 home-narrow:rotate-90">→</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
 
 export function DeviceStudy() {
   return (
