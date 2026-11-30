@@ -137,6 +137,64 @@ test("직접 대표 작업 해시 주소를 열면 첫 카드가 기본으로 �
   await expect(work.getByRole("button", { name: cases[2].title })).toHaveAttribute("aria-expanded", "false");
 });
 
+for (const width of [320, 1280]) {
+  test(`${width}px에서 후속 사례의 기여와 실패·선택 흐름을 읽는다`, { tag: "@cross-browser" }, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const work = page.locator("#work");
+    const [payment, scada] = cases.slice(1);
+    for (const item of [payment, scada]) {
+      const card = work.getByRole("article").filter({
+        has: page.getByRole("button", { name: item.title, exact: true }),
+      });
+      const title = card.getByRole("button", { name: item.title, exact: true });
+      await title.press("Enter");
+      await expect(page).toHaveURL("/");
+      await expect(title).toHaveAttribute("aria-expanded", "true");
+      await expect(card.getByRole("link", { name: /상세 보기/ })).toBeVisible();
+
+      const figure = card.getByRole("figure");
+      await expect(figure).toBeVisible();
+      const description = card.getByRole("paragraph");
+      if (item === payment) {
+        await expect(description).toHaveText(/승인 전 검증이 실패하면 선주문 취소를 요청하고, 승인 후 주문 완료에 실패하면 오류를 안내/);
+        await expect(figure.getByRole("term")).toHaveText(["승인 전 검증 실패", "승인 후 주문 완료 실패"]);
+        await expect(figure.getByRole("definition")).toHaveText([/선주문 취소 요청$/, /오류 안내$/]);
+        const terms = figure.getByRole("term");
+        const before = (await terms.first().boundingBox())!;
+        const after = (await terms.last().boundingBox())!;
+        if (width === 320) {
+          expect(after.y).toBeGreaterThan(before.y);
+        } else {
+          expect(after.x).toBeGreaterThan(before.x);
+          expect(after.y).toBe(before.y);
+        }
+      } else {
+        await expect(description).toHaveText(/도형이나 표의 셀을 고르면.+표시됩니다\. 선택한 요소의 연결 정보를 전달해.+같은 대상을 조회하도록 구현했습니다\./);
+        await expect(figure.getByRole("listitem")).toHaveText([
+          /^도면 요소 선택/, /^연결 정보 전달/, "차트·표의 조회 대상 변경",
+        ]);
+        if (width === 1280) {
+          const lines = await description.evaluate((element) => {
+            const range = new Range();
+            range.selectNodeContents(element);
+            return new Set(Array.from(range.getClientRects(), ({ top }) => top)).size;
+          });
+          expect(lines).toBeGreaterThanOrEqual(2);
+          expect(lines).toBeLessThanOrEqual(3);
+        }
+      }
+      expect(await figure.evaluate((element) => {
+        const { left, right } = element.getBoundingClientRect();
+        const { scrollWidth, clientWidth } = document.documentElement;
+        const range = new Range();
+        range.selectNodeContents(element);
+        return left >= 0 && right <= clientWidth && scrollWidth <= clientWidth
+          && Array.from(range.getClientRects()).every((rect) => rect.left >= left && rect.right <= right);
+      })).toBe(true);
+    }
+  });
+}
+
 test("홈의 기기 비교는 모바일에서 표 다음에 터치 예시를, 데스크톱에서는 두 예시를 나란히 보여준다", async ({ page }) => {
   const work = page.locator("#work");
   const table = work.getByRole("table", { name: "자재 불출", exact: true });

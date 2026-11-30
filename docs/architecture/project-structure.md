@@ -15,7 +15,7 @@
 
 [TypeScript](../../tsconfig.json)의 별칭과 [shadcn 설정](../../components.json)의 생성 경로를 함께 유지한다. `utils`는 [클래스 병합 함수 cn](../../src/common/lib/utils.ts)을 가리킨다. `hooks` 별칭은 생성 위치를 예약한 것이며 구현이 있다는 뜻은 아니다.
 
-홈은 `cases`의 순서·제목·검증된 개인 기여를, 상세는 `findCaseBySlug(slug)`가 돌려주는 같은 항목을 사용한다. `tabTiming`이 없으면 수치나 그래프를 표시하지 않는다. 있으면 `compareTabTiming`으로 막대 너비와 단축률을 계산하고, 측정 조건을 수치와 함께 보여준다. 소수 자릿수는 표시할 때만 반올림한다.
+홈과 상세는 `cases`의 제목과 검증된 개인 기여를 사용한다. 홈의 [WorkSection](../../src/app/_components/work-section.tsx)은 사례별 도해를 연결하고, 산업 모니터링의 기여를 도면 선택과 대시보드 연동 순서에 맞춰 풀어 쓴다. 상세는 `findCaseBySlug(slug)`로 사례를 찾는다. `tabTiming`이 있으면 `compareTabTiming`으로 막대 너비와 단축률을 계산하고, 측정 조건을 수치와 함께 보여준다. 소수 자릿수는 표시할 때만 반올림한다.
 
 `/`의 [라우트](../../src/app/page.tsx)는 메타데이터를 제공하고 [HomeScreen](../../src/app/_components/home-screen.tsx)을 연결한다. 프로필·대표 작업·도해와 스타일은 `src/app/_components/`에서 관리한다. `/health`는 화면과 독립된 상태 확인 경로다.
 

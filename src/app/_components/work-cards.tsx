@@ -13,7 +13,9 @@ import { bodyCopy, microLabel, sectionTitle } from "./home-typography";
 type Slug = PortfolioCase["slug"];
 const buttonId = (slug: Slug) => `work-button-${slug}`;
 
-export function WorkCards({ children: manufacturingFigures }: { children: ReactNode }) {
+export function WorkCards({ content }: {
+  content: Record<Slug, { description?: string; figure: ReactNode }>;
+}) {
   const [expanded, setExpanded] = useState<Slug | null>(cases[0].slug);
   const lastPressed = useRef<HTMLButtonElement | null>(null);
 
@@ -57,6 +59,7 @@ export function WorkCards({ children: manufacturingFigures }: { children: ReactN
     const open = expanded === item.slug;
     const panelId = `work-panel-${item.slug}`;
     const labelId = `work-title-${item.slug}`;
+    const { description = item.role, figure } = content[item.slug];
     return (
       <article key={item.slug} className="border-t border-border last:border-b">
         <h3>
@@ -74,18 +77,16 @@ export function WorkCards({ children: manufacturingFigures }: { children: ReactN
           </button>
         </h3>
         <div id={panelId} hidden={!open}>
-          <div className={item.slug === "manufacturing-performance"
-            ? "grid grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] items-start gap-[clamp(22px,4vw,64px)] pb-7 home-stack:grid-cols-1"
-            : "max-w-prose pb-7"}>
+          <div className="grid grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] items-start gap-[clamp(22px,4vw,64px)] pb-7 home-stack:grid-cols-1">
             <div>
-              <p className={bodyCopy}>{item.role}</p>
+              <p className={bodyCopy}>{description}</p>
               <Button asChild variant="link" className="mt-2 px-0">
                 <Link href={`/work/${item.slug}`} onNavigate={() => rememberWorkCard(item.slug)}>
                   상세 보기 <NavigationArrow direction="right" />
                 </Link>
               </Button>
             </div>
-            {item.slug === "manufacturing-performance" && manufacturingFigures}
+            {figure}
           </div>
         </div>
       </article>
