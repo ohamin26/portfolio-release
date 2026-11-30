@@ -7,15 +7,15 @@ test.beforeEach(async ({ page }) => {
   expect(response?.status()).toBe(200);
 });
 
-test("모바일 첫 화면의 소개에서 대표 작업과 AI 작업 방식을 지나 연락으로 이동한다", async ({ page }) => {
+test("모바일 첫 화면의 소개에서 대표 작업과 프로젝트 경험, AI 작업 방식을 지나 연락으로 이동한다", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const profile = page.locator("#profile");
   const title = profile.getByRole("heading", { level: 1 });
   await expect(title).toContainText("오하민");
   await expect(title).toBeInViewport();
-  const sections = page.locator("#profile, #work, #method, #contact");
+  const sections = page.locator("#profile, #work, #project-experience, #method, #contact");
   expect(await sections.evaluateAll((nodes) => nodes.map(({ id }) => id)))
-    .toEqual(["profile", "work", "method", "contact"]);
+    .toEqual(["profile", "work", "project-experience", "method", "contact"]);
   await expect(page.locator("#method")).toContainText("에이전트");
   await page.getByRole("navigation", { name: "주요 탐색" }).getByRole("link", { name: "연락", exact: true }).click();
   await expect(page).toHaveURL(/\/#contact$/);
@@ -226,3 +226,70 @@ for (const width of [320, 390, 768, 1440]) {
     await expect(page.locator("#contact").getByRole("link", { name: /LinkedIn/i })).toBeVisible();
   });
 }
+
+const projectCases = [
+  ["Preci MES", "탭 전환 성능 개선 읽기", "manufacturing-performance"],
+  ["OilTime", "결제 실패 대응 읽기", "payment-recovery"],
+  ["SCADA", "도면과 차트 연동 읽기", "scada-interaction"],
+];
+
+for (const width of [1280, 390, 320]) {
+  test(`${width}px에서 세 프로젝트와 사례 링크를 읽는다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const section = page.getByRole("region", { name: "프로젝트 경험" });
+    const rows = section.getByRole("listitem");
+    await expect(rows.getByRole("heading", { level: 3 })).toHaveText(projectCases.map(([name]) => name));
+    for (const [index, [, label, slug]] of projectCases.entries()) {
+      const row = rows.nth(index);
+      const link = row.getByRole("link", { name: label, exact: true });
+      await expect(row.getByRole("link")).toHaveCount(1);
+      await expect(link).toHaveAttribute("href", `/work/${slug}`);
+      const heading = row.getByRole("heading", { level: 3 });
+      const [period, field, contribution, technologies] = await row.getByRole("paragraph").all();
+      await expect(period).toHaveText(/^20\d{2}\.\d{2} – (현재|20\d{2}\.\d{2})$/);
+      await expect(field).toBeVisible();
+      await expect(contribution).toBeVisible();
+      await expect(technologies).toContainText("주요 기술");
+
+      const nameBox = await heading.boundingBox();
+      const periodBox = await period.boundingBox();
+      const fieldBox = await field.boundingBox();
+      const contributionBox = await contribution.boundingBox();
+      if (!nameBox || !periodBox || !fieldBox || !contributionBox) {
+        throw new Error("프로젝트 행의 배치를 읽을 수 없습니다.");
+      }
+      if (width === 1280) {
+        expect(periodBox.y).toBeLessThan(nameBox.y);
+        expect(contributionBox.x).toBeGreaterThan(nameBox.x);
+      } else {
+        expect(nameBox.y).toBeLessThan(periodBox.y);
+        expect(fieldBox.y + fieldBox.height).toBeLessThanOrEqual(contributionBox.y);
+      }
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+
+test("프로젝트 사례 링크만 탭으로 순회하고 Enter로 각 상세를 연다", { tag: "@cross-browser" }, async ({ page }) => {
+  const section = page.getByRole("region", { name: "프로젝트 경험" });
+  const lastWorkTitle = page.locator("#work").getByRole("button", { name: cases[2].title, exact: true });
+  for (const [index, [, label, slug]] of projectCases.entries()) {
+    await lastWorkTitle.focus();
+    for (const [, precedingLabel] of projectCases.slice(0, index + 1)) {
+      await tabThroughLinks(page);
+      await expect(section.getByRole("link", { name: precedingLabel, exact: true })).toBeFocused();
+    }
+    const link = section.getByRole("link", { name: label, exact: true });
+    await expect(link).toHaveCSS("outline-style", "solid");
+    await expect(link).toHaveCSS("outline-width", "2px");
+    if (index === projectCases.length - 1) {
+      await tabThroughLinks(page);
+      await expect(page.locator("#method").getByRole("link")).toBeFocused();
+      await link.focus();
+    }
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(`/work/${slug}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(cases[index].title);
+    await page.goto("/");
+  }
+});

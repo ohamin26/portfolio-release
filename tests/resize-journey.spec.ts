@@ -111,3 +111,14 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
     }
   });
 }
+
+for (const width of [1280, 390, 320]) {
+  test(`${width}px에서 글자 크기를 두 배로 키워 프로젝트 경험을 읽는다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await enlargeText(page);
+    await expectReadableLayout(page);
+    const section = page.getByRole("region", { name: "프로젝트 경험" });
+    await expect(section.getByRole("heading", { level: 3 })).toHaveText(["Preci MES", "OilTime", "SCADA"]);
+  });
+}
