@@ -3,6 +3,7 @@ import { SkipLink } from "@/common/components/ui/skip-link";
 import { PortfolioMark } from "@/common/components/ui/icons/portfolio-mark";
 import { ProfileSection } from "./profile-section";
 import { WorkSection } from "./work-section";
+import { ProjectExperienceSection } from "./project-experience-section";
 import { MethodSection } from "./method-section";
 import { LinkedInLink } from "./linkedin-link";
 import { folioLabel, microLabel } from "./home-typography";
@@ -27,6 +28,7 @@ export function HomeScreen() {
       <main id="main-content" tabIndex={-1}>
         <ProfileSection />
         <WorkSection />
+        <ProjectExperienceSection />
         <MethodSection />
       </main>
       <footer className="scroll-mt-6 border-t border-border pt-[clamp(28px,3vw,46px)]" id="contact" tabIndex={-1} aria-labelledby="contact-title">
