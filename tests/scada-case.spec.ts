@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { tabThroughLinks } from "./helpers/keyboard";
 
 const detail = "/work/scada-interaction";
 const title = "설비 도면에서 고른 대상은 차트에 어떻게 연결될까?";
@@ -56,6 +57,10 @@ test("방향키로 도형을 바꾸면 기존 차트와 표의 조회 대상과 
   await expectReadings(page, "측정점 02", [12, 18]);
 
   await page.getByRole("link", { name: "오하민 포트폴리오 홈" }).focus();
+  await tabThroughLinks(page);
+  const chapter = page.getByRole("navigation", { name: "이 페이지 목차", exact: true })
+    .getByRole("link", { name: "도면과 차트 연동", exact: true });
+  await expect(chapter).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(a).toBeFocused();
   await page.keyboard.press("ArrowRight");
