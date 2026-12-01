@@ -17,9 +17,8 @@ for (const { slug } of cases) {
     await expect(main).toBeFocused();
     await tabThroughLinks(page);
 
-    const firstControl = slug === "scada-interaction"
-      ? main.getByRole("radio", { name: "도형 A", exact: true })
-      : main.getByRole("link", { name: "대표 작업 목록으로", exact: true });
+    const firstControl = main.getByRole("navigation", { name: "이 페이지 목차", exact: true })
+      .getByRole("link").first();
     await expect(firstControl).toBeFocused();
     await expect(firstControl).toBeInViewport();
   });
